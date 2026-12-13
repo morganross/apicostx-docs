@@ -1,8 +1,8 @@
 # Authentication
 
-## The Two Auth Modes
+## The Three Auth Modes
 
-There are two distinct auth paths.
+There are three distinct auth paths.
 
 ### 1. Normal User/App Auth
 
@@ -37,11 +37,17 @@ This is used for actions like:
 
 This is not for browsers.
 
-## What Is Not Used
+### 3. User API Keys
 
-Normal browser API-key auth is gone.
+Scripts, SDKs, command-line tools and integrations use:
 
-Do not build new clients around `X-ACM2-API-Key` for user requests.
+`X-ACM2-API-Key`
+
+Users on a paid plan make these keys in **Settings**. A key is either read-only or read and write. It can open the user's data without their password, so keep it private and revoke it when it is no longer needed.
+
+API keys cannot call the `/api/auth/` endpoints. Send one credential per request: a session token or an API key, never both.
+
+The website itself uses session tokens, not API keys.
 
 ## Example: Normal Authenticated Request
 

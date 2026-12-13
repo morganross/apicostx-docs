@@ -13,16 +13,15 @@ The live product model is binary:
 - free
 - paid
 
-The backend stores the current membership state in the active database filename:
-
-- `free_{uuid}.db`
-- `paid_{uuid}.db`
+Each user has their own encrypted database on the backend. The plan is stored in that database, in the `membership` field of `user_meta`.
 
 ## Free Users
 
-Free users may read data, but they may not write user state.
+Free users can view and download their data and cancel a run that is still going. They cannot change anything or start runs.
 
-The backend enforces this at request time by blocking write methods for free users except for a small bootstrap/auth allowlist.
+The backend enforces this on every request. A customer whose paid plan ends is treated the same way: read-only, never locked out.
+
+Credit only pays for runs, so it can be bought only with a paid plan.
 
 ## Paid Users
 
@@ -32,9 +31,11 @@ Paid status is also what unlocks normal write flows from the frontend.
 
 ## Provisioning
 
-On signup, the WordPress plugin creates or confirms the user's UUID and calls `POST /api/users`.
+On signup, the WordPress plugin creates the user's UUID and calls `POST /api/users`.
 
-The backend creates the user's encrypted database, seeds initial data, holds the data key in RAM, and stores the wrapped copies of that key.
+The backend locks the user's data key with their password and with a recovery code, creates their encrypted database, adds the starter preset and its content, and holds the data key in RAM.
+
+The recovery code is shown until the user confirms they have saved it, for up to an hour. If set-up is cut short, signing in again finishes it and gives a new code.
 
 ## Membership Changes
 
@@ -43,5 +44,7 @@ WordPress calls the backend membership endpoints through the plugin:
 - `POST /api/users/{uuid}/activate`
 - `POST /api/users/{uuid}/deactivate`
 
-The backend renames the active DB file and updates the in-memory registry.
+The backend updates the plan in the user's database. If it cannot be reached, the website tries again every five minutes.
+
+A 24-hour trial returns to Free within about five minutes of ending.
 
